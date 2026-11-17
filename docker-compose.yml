@@ -1,0 +1,27 @@
+services:
+  ysy-agent:
+    build: .
+    image: ysy-agent:1.0
+    container_name: ysy-agent
+    restart: unless-stopped
+    ports:
+      # 宿主机 9100 -> 容器 9100；如端口冲突改左边，如 "19100:9100"
+      - "9100:9100"
+    environment:
+      - AGENT_PORT=9100
+      # 公网暴露强烈建议设置令牌，如 AGENT_TOKEN=my-secret
+      - AGENT_TOKEN=${AGENT_TOKEN:-}
+    volumes:
+      # 代码挂卷：改 agent.py 后 docker restart 即可生效，无需重建镜像
+      - ./agent.py:/app/agent.py:ro
+      # 只读挂载宿主机三处，采集器据此读取整机真实指标
+      - /:/host:ro
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+    networks:
+      - default
+      - monitor-net   # 可选：与同机监测台共享网络时用；单独部署不受影响
+
+networks:
+  monitor-net:
+    external: true
