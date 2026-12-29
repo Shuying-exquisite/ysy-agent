@@ -1,17 +1,14 @@
 services:
   ysy-agent:
     build: .
-    image: ysy-agent:1.2
+    image: ysy-agent:1.0
     container_name: ysy-agent
     restart: unless-stopped
     ports:
       # 宿主机 9100 -> 容器 9100；如端口冲突改左边，如 "19100:9100"
       - "9100:9100"
     environment:
-      - AGENT_HOST=0.0.0.0
       - AGENT_PORT=9100
-      # Docker 部署默认 auto；无 cgroup 内存上限时显示宿主机整机指标
-      - AGENT_MODE=${AGENT_MODE:-auto}
       # 公网暴露强烈建议设置令牌，如 AGENT_TOKEN=my-secret
       - AGENT_TOKEN=${AGENT_TOKEN:-}
     volumes:
